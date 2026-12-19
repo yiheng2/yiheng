@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>YIHENG</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://unpkg.com/katex@0.16.11/dist/katex.min.css" media="none" onload="this.media='all'">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+<script>
+/* KaTeX 加载器：主 CDN 失败自动切备用，加载完成后广播 katexready 触发公式重渲染 */
+(function(){
+ var done=false;
+ function ok(){if(done)return;done=true;window.katexAutoReady=true;
+  try{document.dispatchEvent(new CustomEvent('katexready'));}catch(e){}
+  try{window.dispatchEvent(new Event('katexready'));}catch(e){}}
+ function load(src,cb){var s=document.createElement('script');s.src=src;s.async=true;s.onload=cb;s.onerror=function(){done=false;};document.head.appendChild(s);}
+ if(window.katex&&window.renderMathInElement){ok();}
+ else{
+  load('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js',function(){
+   load('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js',ok);
+  });
+ }
+ window.__katexReady=ok;
+ document.addEventListener('DOMContentLoaded',function(){setTimeout(ok,2500);});
+ setTimeout(ok,4000);
+})();
+</script>
+<style>
+@keyframes bl{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.msg .md{display:block;font-family:inherit}
+.msg .md p{margin:0 0 6px}
+.msg .md p:last-child{margin-bottom:0}
+.msg .md h1,.msg .md h2,.msg .md h3,.msg .md h4{font-size:15px;font-weight:600;margin:6px 0 4px}
+.msg .md ul,.msg .md ol{margin:4px 0 6px 18px;padding:0}
+.msg .md li{margin:2px 0}
+.msg .md blockquote{margin:6px 0;padding:2px 10px;border-left:2px solid rgba(255,255,255,.35);color:rgba(255,255,255,.8)}
+.msg .md code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:1px 5px;border-radius:5px;background:rgba(0,0,0,.28);box-shadow:0 0 0 1px rgba(255,255,255,.14) inset}
+.msg .md pre{display:block;margin:6px 0;padding:10px 11px;border-radius:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;background:rgba(0,0,0,.34);box-shadow:0 0 0 1px rgba(255,255,255,.16) inset}
+.msg .md pre code{display:block;padding:0;background:none;box-shadow:none;font-size:13px;line-height:1.55;white-space:pre;color:#e8ecff}
+.msg .md table{border-collapse:collapse;margin:6px 0;font-size:13px}
+.msg .md th,.msg .md td{border:1px solid rgba(255,255,255,.24);padding:3px 8px}
+.msg .md img{max-width:100%;border-radius:10px}
+.msg .md hr{border:none;border-top:1px solid rgba(255,255,255,.22);margin:8px 0}
+.msg .md .katex-display{margin:6px 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.msg .md .katex{font-size:1em}
+
+/* 兜底渲染样式：分数 / 根号 / 代码 */
+.msg .md .tex{font-family:"Cambria Math","Times New Roman",serif;font-size:1.05em}
+.msg .md .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;line-height:1.05}
+.msg .md .frac .num{border-bottom:1px solid currentColor;padding:0 .22em}
+.msg .md .frac .den{padding:0 .22em}
+.msg .md .sqrt{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .12em}
+.msg .md .sqrt .deg{font-size:.62em;align-self:flex-start;margin-right:.1em}
+.msg .md .sqrt .rad{border-top:1px solid currentColor;padding:0 .2em 0 .28em;line-height:1.1}
+.msg .md .sup,.msg .md .sub{font-size:.7em;line-height:0;position:relative;vertical-align:baseline}
+.msg .md .sup{top:-.55em}.msg .md .sub{bottom:-.35em}
+.msg .md .boxed{display:inline-block;padding:2px 7px;border:1px solid currentColor;border-radius:4px;margin:0 .12em}
+.msg .md .mop{font-family:"Cambria Math","Times New Roman",serif;font-size:1.15em;margin:0 .1em}
+.msg .md .mfrac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;line-height:1.02}
+.msg .md .mfrac .num{border-bottom:1px solid currentColor;padding:0 .22em}
+.msg .md .mfrac .den{padding:0 .22em}
+.msg .md .matrix{display:inline-grid;gap:2px 8px;vertical-align:middle;text-align:center;margin:0 .18em;padding:0 .1em}
+.msg .md .matrix.b{position:relative}
+.msg .md .cases{display:inline-flex;vertical-align:middle;margin:0 .18em}
+.msg .md .cases .bar{border-left:1px solid currentColor;margin-right:.28em}
+.msg .md .cases .rows{display:flex;flex-direction:column;gap:2px;text-align:left}
+.msg .md .greek,.msg .md .sym{font-family:"Cambria Math","Times New Roman",serif}
+.msg .md pre.code{margin:6px 0;padding:9px 11px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;background:rgba(0,0,0,.34);box-shadow:0 0 0 1px rgba(255,255,255,.14) inset;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+.msg .md pre.code code{background:none;padding:0;color:inherit}
+.msg .md code.ic{padding:1px 5px;border-radius:5px;font-size:.88em;background:rgba(255,255,255,.14);font-family:ui-monospace,Menlo,Consolas,monospace}
+.msg .md ul{margin:4px 0;padding-left:18px;list-style:disc}
+.msg .md li{margin:2px 0}
+.msg .md del{opacity:.6}
+</style>
+</head>
+<body>
+<div style="position:fixed;inset:0;z-index:0;background:radial-gradient(120% 80% at 20% 0%,rgba(90,60,200,.20),transparent 60%),radial-gradient(120% 80% at 90% 20%,rgba(0,160,200,.16),transparent 55%),radial-gradient(100% 90% at 50% 100%,rgba(220,60,150,.14),transparent 60%),#05060d"></div>
+<canvas id="starfield" style="position:fixed;inset:0;z-index:0;display:block"></canvas>
+
+<div id="loginView" style="position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px">
+  <div style="width:100%;max-width:330px;border-radius:34px;padding:24px 20px 20px;display:flex;flex-direction:column;gap:13px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.06));backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%);box-shadow:0 0 0 1px rgba(255,255,255,.30) inset,0 1px 1px 0 rgba(255,255,255,.55) inset,0 30px 60px -20px rgba(0,0,0,.6)">
+    <div style="width:54px;height:54px;border-radius:16px;margin:0 auto;display:grid;place-items:center;background:linear-gradient(140deg,#8a7bff,#ff7ac6 55%,#5ac8fa);box-shadow:0 8px 18px -6px rgba(140,120,255,.8),0 0 0 1px rgba(255,255,255,.45) inset">
+      <svg viewBox="0 0 24 24" style="width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M12 20c0-6 4-10 8-11-1 5-4 8-8 9z"/><path d="M12 20C8 20 4 17 4 12c3 0 6 2 7 5z"/><path d="M12 20v-6"/></svg>
+    </div>
+    <div id="loginTitle" style="text-align:center;font-size:19px;font-weight:600">YIHENG</div>
+    <div style="text-align:center;font-size:11px;color:rgba(255,255,255,.58);margin-top:-6px">登录后同步你的全部对话</div>
+    <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:16px;background:rgba(255,255,255,.09);box-shadow:0 0 0 1px rgba(255,255,255,.18) inset">
+      <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:rgba(255,255,255,.6);fill:none;stroke-width:1.8;stroke-linecap:round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+      <input id="loginUser" type="text" placeholder="账号名称" autocomplete="username" style="flex:1;border:none;outline:none;background:transparent;color:#fff;font-size:16px;font-family:inherit">
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:16px;background:rgba(255,255,255,.09);box-shadow:0 0 0 1px rgba(255,255,255,.18) inset">
+      <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:rgba(255,255,255,.6);fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <input id="loginPass" type="password" placeholder="账号密码" autocomplete="current-password" style="flex:1;border:none;outline:none;background:transparent;color:#fff;font-size:16px;font-family:inherit">
+    </div>
+    <button id="loginBtn" type="button" style="width:100%;padding:13px;border:none;border-radius:16px;cursor:pointer;color:#fff;font-size:16px;font-weight:600;font-family:inherit;background:linear-gradient(140deg,#8a7bff,#ff6fae 55%,#5ac8fa);box-shadow:0 6px 18px -6px rgba(140,110,255,.9),0 0 0 1px rgba(255,255,255,.4) inset">登录</button>
+    <div style="text-align:center;font-size:11px;color:rgba(255,255,255,.45);line-height:1.6">新账号名会自动注册<br>只填账号名也能找回已有对话</div>
+  </div>
+</div>
+
+<div id="chatView" style="position:fixed;z-index:10;top:calc(16px + env(safe-area-inset-top,0px));left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));border-radius:42px;padding:10px;display:none;flex-direction:column;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.06));backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);box-shadow:0 0 0 1px rgba(255,255,255,.28) inset,0 1px 1px 0 rgba(255,255,255,.55) inset,0 -18px 40px -20px rgba(255,255,255,.25) inset,0 30px 60px -20px rgba(0,0,0,.55)">
+  <div style="display:flex;align-items:center;gap:10px;padding:8px 12px 10px;flex-shrink:0">
+    <button id="menuBtn" type="button" aria-label="菜单" style="width:34px;height:34px;border-radius:11px;border:none;cursor:pointer;display:grid;place-items:center;background:rgba(255,255,255,.10);box-shadow:0 0 0 1px rgba(255,255,255,.20) inset">
+      <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    </button>
+    <div style="width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(140deg,#8a7bff,#ff7ac6 55%,#5ac8fa);box-shadow:0 4px 12px -4px rgba(140,120,255,.8),0 0 0 1px rgba(255,255,255,.4) inset;flex-shrink:0">
+      <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M12 20c0-6 4-10 8-11-1 5-4 8-8 9z"/><path d="M12 20C8 20 4 17 4 12c3 0 6 2 7 5z"/><path d="M12 20v-6"/></svg>
+    </div>
+    <div style="min-width:0">
+      <div id="curTitle" style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">新对话</div>
+      <div id="syncState" style="font-size:11px;color:rgba(255,255,255,.58)">正在连接云端…</div>
+    </div>
+    <div id="mqttDot" style="margin-left:auto;width:9px;height:9px;border-radius:50%;background:#ff9f43;box-shadow:0 0 8px #ff9f43;transition:.3s;flex-shrink:0"></div>
+  </div>
+  <div id="chat" style="flex:1;min-height:0;border-radius:30px;padding:16px 14px 8px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:14px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:0 0 0 1px rgba(255,255,255,.20) inset,0 1px 1px 0 rgba(255,255,255,.35) inset,0 18px 40px -24px rgba(0,0,0,.5)">
+    <div class="empty-hint" style="margin:auto;text-align:center;color:rgba(255,255,255,.58);font-size:14px;line-height:1.7;padding:0 24px">
+      <svg viewBox="0 0 24 24" style="width:32px;height:32px;stroke:rgba(255,255,255,.45);fill:none;stroke-width:1.4;margin-bottom:10px"><path d="M12 3s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9Z"/></svg>
+      说点什么，开始一段新对话
+    </div>
+  </div>
+  <div style="flex-shrink:0;margin-top:8px;display:flex;align-items:center;gap:8px;padding:8px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:0 0 0 1px rgba(255,255,255,.22) inset,0 1px 1px 0 rgba(255,255,255,.35) inset">
+    <input id="input" type="text" placeholder="输入消息…" autocomplete="off" style="flex:1;border:none;outline:none;background:transparent;color:#fff;font-size:16px;padding:8px 10px;font-family:inherit">
+    <button id="send" type="button" aria-label="发送" style="width:42px;height:42px;border-radius:50%;border:none;display:grid;place-items:center;cursor:pointer;color:#fff;background:linear-gradient(140deg,#8a7bff,#ff6fae 55%,#5ac8fa);box-shadow:0 4px 14px -4px rgba(140,110,255,.8),0 0 0 1px rgba(255,255,255,.4) inset;transition:transform .12s;flex-shrink:0">
+      <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><line x1="21" y1="3" x2="10" y2="14"/><polygon points="21 3 14 21 10 14 3 10 21 3"/></svg>
+    </button>
+  </div>
+</div>
+
+<div id="devView" style="position:fixed;z-index:10;inset:0;display:none;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))">
+  <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;border-radius:26px;padding:14px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05));backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:0 0 0 1px rgba(255,255,255,.22) inset,0 20px 44px -18px rgba(0,0,0,.6)">
+    <div style="display:flex;align-items:center;gap:8px">
+      <b style="font-size:15px">开发者控制台</b>
+      <span style="flex:1"></span>
+      <button id="devSetCap" type="button" style="padding:6px 9px;border:none;border-radius:10px;cursor:pointer;font-size:11px;color:#fff;font-family:inherit;background:rgba(255,255,255,.12);box-shadow:0 0 0 1px rgba(255,255,255,.2) inset">人数上限</button>
+      <button id="devBoot" type="button" style="padding:6px 9px;border:none;border-radius:10px;cursor:pointer;font-size:11px;color:#fff;font-family:inherit;background:rgba(255,255,255,.12);box-shadow:0 0 0 1px rgba(255,255,255,.2) inset">普通提示</button>
+      <button id="devNotice" type="button" style="padding:6px 9px;border:none;border-radius:10px;cursor:pointer;font-size:11px;color:#fff;font-family:inherit;background:rgba(255,255,255,.12);box-shadow:0 0 0 1px rgba(255,255,255,.2) inset">单次提示</button>
+      <button id="devBack" type="button" style="padding:6px 9px;border:none;border-radius:10px;cursor:pointer;font-size:11px;color:#fff;font-family:inherit;background:rgba(255,255,255,.12);box-shadow:0 0 0 1px rgba(255,255,255,.2) inset">退出</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:rgba(255,255,255,.58)">
+      <span style="padding:4px 9px;border-radius:10px;background:rgba(255,255,255,.08)">总账号 <b id="stTotal">0</b></span>
+      <span style="padding:4px 9px;border-radius:10px;background:rgba(255,255,255,.08)">正常 <b id="stOnline">0</b></span>
+      <span style="padding:4px 9px;border-radius:10px;background:rgba(255,255,255,.08)">黑名单 <b id="stBan">0</b></span>
+      <span style="padding:4px 9px;border-radius:10px;background:rgba(255,255,255,.08)">上限 <b id="stCap">0/0</b></span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
+      <div style="font-size:11px;color:rgba(255,255,255,.58)">全局设置</div>
+      <div style="display:flex;gap:6px">
+        <input id="setAiName" placeholder="AI 名称" style="flex:1;min-width:0;border:none;outline:none;border-radius:11px;padding:8px 10px;font-size:12px;font-family:inherit;color:#fff;background:rgba(255,255,255,.09);box-shadow:0 0 0 1px rgba(255,255,255,.16) inset">
+        <input id="setHello" placeholder="开场白" style="flex:1;min-width:0;border:none;outline:none;border-radius:11px;padding:8px 10px;font-size:12px;font-family:inherit;color:#fff;background:rgba(255,255,255,.09);box-shadow:0 0 0 1px rgba(255,255,255,.16) inset">
+        <button id="devSaveCfg" type="button" style="flex:0 0 auto;padding:8px 11px;border:none;border-radius:11px;cursor:pointer;font-size:12px;color:#fff;font-family:inherit;background:linear-gradient(140deg,#8a7bff,#ff6fae)">保存</button>
+      </div>
+      <div style="display:flex;gap:6px">
+        <input id="setURL" placeholder="接口地址" style="flex:1;min-width:0;border:none;outline:none;border-radius:11px;padding:8px 10px;font-size:12px;font-family:inherit;color:#fff;background:rgba(255,255,255,.09);box-shadow:0 0 0 1px rgba(255,255,255,.16) inset">
+        <input id="setModel" placeholder="模型名" style="flex:1;min-width:0;border:none;outline:none;border-radius:11px;padding:8px 10px;font-size:12px;font-family:inherit;color:#fff;background:rgba(255,255,255,.09);box-shadow:0 0 0 1px rgba(255,255,255,.16) inset">
+        <button id="devSaveApi" type="button" style="flex:0 0 auto;padding:8px 11px;border:none;border-radius:11px;cursor:pointer;font-size:12px;color:#fff;font-family:inherit;background:linear-gradient(140deg,#8a7bff,#ff6fae)">保存</button>
+      </div>
+      <input id="setKey" type="password" placeholder="授粉 AI 的 API Key（填 sk-… 后保存，留空不改）" style="width:100%;border:none;outline:none;border-radius:11px;padding:8px 10px;font-size:12px;font-family:inherit;color:#fff;background:rgba(255,255,255,.09);box-shadow:0 0 0 1px rgba(255,255,255,.16) inset">
+    </div>
+    <div style="display:flex;gap:6px;flex-shrink:0">
+      <input id="addUser" placeholder="新账号名" style="flex:1;min-width:0;border:none;outline:none;border-radius:11px;padding:8px 10px;font-size:12px;font-family:inherit;color:#fff;background:rgba(255,255,255,.09);box-shadow:0 0 0 1px rgba(255,255,255,.16) inset">
+      <input id="addPass" placeholder="密码" style="flex:1;min-width:0;border:none;outline:none;border-radius:11px;padding:8px 10px;font-size:12px;font-family:inherit;color:#fff;background:rgba(255,255,255,.09);box-shadow:0 0 0 1px rgba(255,255,255,.16) inset">
+      <button id="devAddBtn" type="button" style="flex:0 0 auto;padding:8px 11px;border:none;border-radius:11px;cursor:pointer;font-size:12px;color:#fff;font-family:inherit;background:linear-gradient(140deg,#8a7bff,#ff6fae)">添加</button>
+    </div>
+    <div style="font-size:11px;color:rgba(255,255,255,.58);flex-shrink:0">全部账号（点账号可改密码）</div>
+    <div id="devUserList" style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;padding-bottom:4px"></div>
+  </div>
+</div>
+
+<div id="scrim" style="position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)"></div>
+<div id="drawer" style="position:fixed;z-index:30;top:0;left:0;bottom:0;width:82%;max-width:300px;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:11px;transform:translateX(-102%);transition:transform .34s cubic-bezier(.2,.9,.25,1);border-radius:0 30px 30px 0;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);box-shadow:0 0 0 1px rgba(255,255,255,.24) inset,0 20px 50px -20px rgba(0,0,0,.6)">
+  <div style="display:flex;align-items:center;gap:10px;padding:4px 6px 10px;border-bottom:1px solid rgba(255,255,255,.14)">
+    <div style="width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(140deg,#8a7bff,#ff7ac6);box-shadow:0 0 0 1px rgba(255,255,255,.35) inset">
+      <svg viewBox="0 0 24 24" style="width:17px;height:17px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+    </div>
+    <div style="min-width:0">
+      <div id="drawerUser" style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</div>
+      <div id="drawerSub" style="font-size:11px;color:rgba(255,255,255,.58)">未连接</div>
+    </div>
+  </div>
+  <button id="newChatBtn" type="button" style="display:flex;align-items:center;gap:9px;padding:11px 13px;border-radius:15px;cursor:pointer;font-size:14px;color:#fff;font-family:inherit;text-align:left;background:rgba(255,255,255,.10);box-shadow:0 0 0 1px rgba(255,255,255,.20) inset">
+    <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg>新建对话
+  </button>
+  <div style="font-size:11px;color:rgba(255,255,255,.58);padding:2px 6px">历史对话</div>
+  <div id="convList" style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px"></div>
+  <div style="display:flex;gap:8px;flex-shrink:0">
+    <button id="syncNowBtn" type="button" style="flex:1;padding:9px;border:none;border-radius:12px;cursor:pointer;font-size:12px;color:#fff;font-family:inherit;background:rgba(255,255,255,.10);box-shadow:0 0 0 1px rgba(255,255,255,.20) inset">同步</button>
+    <button id="logoutBtn" type="button" style="flex:1;padding:9px;border:none;border-radius:12px;cursor:pointer;font-size:12px;color:#fff;font-family:inherit;background:rgba(255,255,255,.10);box-shadow:0 0 0 1px rgba(255,255,255,.20) inset">退出</button>
+  </div>
+</div>
+
+<div id="modalMask" style="position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:26px;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)">
+  <div id="alertBox" style="width:100%;max-width:300px;border-radius:26px;padding:19px;animation:rise .26s cubic-bezier(.2,.9,.3,1.1) both;background:linear-gradient(160deg,rgba(42,44,62,.9),rgba(20,22,34,.9));backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:0 0 0 1px rgba(255,255,255,.22) inset,0 24px 50px -18px rgba(0,0,0,.7)">
+    <div id="alertIcon" style="width:26px;height:26px;margin-bottom:9px"></div>
+    <div id="alertTitle" style="font-size:16px;font-weight:600;margin-bottom:6px"></div>
+    <div id="alertMsg" style="font-size:13px;line-height:1.6;color:rgba(255,255,255,.62)"></div>
+    <input id="alertInput" type="text" style="display:none;width:100%;border:none;outline:none;border-radius:11px;padding:9px 10px;font-size:14px;font-family:inherit;color:#fff;background:rgba(255,255,255,.10);box-shadow:0 0 0 1px rgba(255,255,255,.18) inset;margin-top:10px">
+    <div id="alertActions" style="display:flex;gap:8px;margin-top:15px"></div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;z-index:120;left:50%;top:calc(22px + env(safe-area-inset-top,0px));transform:translate(-50%,-16px);padding:10px 18px;border-radius:16px;font-size:13px;max-width:86%;text-align:center;opacity:0;pointer-events:none;transition:.28s;background:rgba(30,32,46,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 0 0 1px rgba(255,255,255,.20) inset,0 10px 24px -10px rgba(0,0,0,.6)"></div>
+
+<script>
+/* ============================================================
+   配置区（只需设置一次，之后发消息直接可用，无需再输入）
+   把下面 apiKey 的“在这里粘贴你的sk-密钥”换成你自己的 sk- 密钥即可。
+   ============================================================ */
+var AI_CONFIG={baseURL:'https://gen.pollinations.ai/v1',apiKey:'sk_sxfC3VS0BItgBeLozpBZ7GpbHiKikAmP',model:'openai/gpt-5.4-nano',system:'你是一个友好的助手，回答简洁自然。'};
+
+var ICO={
+ bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ warn:'<path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4M12 17h.01"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ check:'<path d="M4 12l5 5L20 6"/>',
+ lock:'<rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'
+};
+function svg(n,sz){return '<svg viewBox="0 0 24 24" style="width:'+(sz||16)+'px;height:'+(sz||16)+'px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round">'+ICO[n]+'</svg>';}
+
+/* ===== 背景星点：彩色、散开、从下往上飘 ===== */
+(function(){var cv=document.getElementById('starfield'),ctx=cv.getContext('2d'),W,H,dpr,stars=[];
+ var PAL=[[255,120,170],[255,200,90],[120,200,255],[170,130,255],[120,255,200],[255,150,90],[90,230,255],[255,110,230]];
+ function resize(){dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);}
+ addEventListener('resize',resize);resize();
+ function spawn(){var c=PAL[(Math.random()*PAL.length)|0];return{x:Math.random()*W,y:H+Math.random()*40,r:Math.random()*2.4+.8,vy:-(Math.random()*.45+.16),vx:(Math.random()-.5)*.28,a:Math.random()*.5+.4,tw:Math.random()*6.28,tws:Math.random()*.03+.01,col:c};}
+ var N=Math.min(80,Math.floor(W/7));for(var i=0;i<N;i++){var s=spawn();s.y=Math.random()*H;stars.push(s);}
+ function frame(){ctx.clearRect(0,0,W,H);for(var i=0;i<stars.length;i++){var s=stars[i];s.y+=s.vy;s.x+=s.vx;s.tw+=s.tws;if(s.y<-20){stars[i]=spawn();continue;}
+  var al=Math.max(0,s.a*(.6+.4*Math.sin(s.tw))),g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*3.2);
+  g.addColorStop(0,'rgba('+s.col[0]+','+s.col[1]+','+s.col[2]+','+al+')');g.addColorStop(1,'rgba('+s.col[0]+','+s.col[1]+','+s.col[2]+',0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,s.r*3.2,0,6.28);ctx.fill();}
+  requestAnimationFrame(frame);}frame();})();
+
+/* ===== 工具 ===== */
+function $(id){return document.getElementById(id);}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},1800);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function fmt(ts){var d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
+
+/* ===== 弹窗（z-index 90，高于所有窗口，不会被主窗口挡住） ===== */
+function alertBox(o){o=o||{};
+ $('alertIcon').innerHTML=svg(o.icon||'info',26);
+ $('alertTitle').textContent=o.title||'';
+ $('alertMsg').innerHTML=o.msg||'';
+ var inp=$('alertInput');inp.style.display=o.input?'block':'none';inp.placeholder=o.placeholder||'';inp.value='';
+ $('alertBox').style.maxWidth=o.input?'320px':'300px';
+ var act=$('alertActions');act.innerHTML='';
+ (o.actions||[]).forEach(function(a){var b=document.createElement('button');b.type='button';b.textContent=a.text;
+  b.style.cssText='flex:1;padding:11px;border:none;border-radius:13px;cursor:pointer;font-size:14px;font-family:inherit;color:#fff;background:'+(a.style==='primary'?'linear-gradient(140deg,#8a7bff,#ff6fae)':'rgba(255,255,255,.14)')+';box-shadow:0 0 0 1px rgba(255,255,255,.22) inset';
+  b.onclick=function(){var v=inp.value;closeAlert();if(a.onClick)a.onClick(v);};act.appendChild(b);});
+ $('modalMask').style.display='flex';
+ if(o.input)setTimeout(function(){inp.focus();},120);
+}
+function closeAlert(){$('modalMask').style.display='none';}
+
+/* ===== 数据层 ===== */
+var LS_ACCOUNTS='nectar_accounts',LS_USER='nectar_user',LS_DATA='nectar_data_',LS_CFG='nectar_cfg',LS_GUEST='nectar_guest';
+var DEV_USER='开发者',DEV_PASS='5156';
+var state={user:null,convs:{},curId:null};
+var accounts=(function(){try{var a=JSON.parse(localStorage.getItem(LS_ACCOUNTS)||'null');if(a&&a[DEV_USER])return a;}catch(e){}var o={};o[DEV_USER]={name:DEV_USER,pass:DEV_PASS,banned:false,dev:true,created:Date.now()};return o;})();
+function saveAccounts(){try{localStorage.setItem(LS_ACCOUNTS,JSON.stringify(accounts));}catch(e){}}
+/* ===== 新增：连点 5 次登录背景 → 进入默认未注册用户（不影响任何原有逻辑） ===== */
+(function(){
+ var GUEST='未注册用户',__tap=0,__t=0;
+ function guestEnter(){
+  try{localStorage.setItem(LS_USER,JSON.stringify({name:GUEST,pass:'',dev:false,guest:true}));}catch(e){}
+  try{
+   $('drawerUser').textContent=GUEST;
+   $('loginView').style.display='none';$('devView').style.display='none';$('chatView').style.display='flex';
+   ensureConv();renderChat();renderConvList();connectMQTT();toast('已以未注册用户身份进入');
+  }catch(e){}
+ }
+ document.addEventListener('click',function(ev){
+  if(!$('loginView')||$('loginView').style.display==='none')return;
+  var card=ev.target.closest?ev.target.closest('#loginView > div'):null;
+  if(!card)return;                 /* 只认卡片空白处，点输入框/按钮/图标不计数 */
+  var now=Date.now();
+  if(now-__t>1500){__tap=0;}       /* 1.5 秒内没接着点就重新计数 */
+  __t=now;__tap++;
+  if(__tap===4&&toast)toast('再点 1 次以未注册用户进入');
+  if(__tap>=5){__tap=0;guestEnter();}
+ });
+})();
+/* ===== 新增结束 ===== */
+function getCap(){return parseInt(localStorage.getItem('nectar_cap')||'200',10);}
+function setCap(n){localStorage.setItem('nectar_cap',String(n));}
+function getNotice(){return localStorage.getItem('nectar_notice')||'';}
+function setNotice(t){localStorage.setItem('nectar_notice',t||'');}
+function getBoot(){return localStorage.getItem('nectar_boot')||'';}
+function setBoot(t){localStorage.setItem('nectar_boot',t||'');}
+function acctKey(n){return 'nectar_seen_'+n;}
+var BRAND='YIHENG';
+function getBrand(){var v=localStorage.getItem('nectar_brand');if(!v||v==='Nectar'){v=BRAND;try{localStorage.setItem('nectar_brand',v);}catch(e){}}return v||BRAND;}
+function setBrand(v){localStorage.setItem('nectar_brand',v||BRAND);$('loginTitle').textContent=v||BRAND;}
+function getHello(){return localStorage.getItem('nectar_hello')||'你好，我是你的助手。';}
+function setHello(v){localStorage.setItem('nectar_hello',v||'');}
+function getCfg(){var c={baseURL:AI_CONFIG.baseURL,apiKey:AI_CONFIG.apiKey,model:AI_CONFIG.model,system:AI_CONFIG.system};try{var s=JSON.parse(localStorage.getItem(LS_CFG)||'{}');for(var k in s)c[k]=s[k];}catch(e){}return c;}
+function putCfg(p){var c=getCfg();for(var k in p)c[k]=p[k];try{localStorage.setItem(LS_CFG,JSON.stringify(c));}catch(e){}return c;}
+function onlineCount(){var n=0;for(var k in accounts)n++;return n;}
+function dataKey(){return LS_DATA+(state.user?state.user.name:'anon');}
+function saveLocal(){if(!state.user)return;try{localStorage.setItem(LS_USER,JSON.stringify(state.user));localStorage.setItem(dataKey(),JSON.stringify(state.convs));}catch(e){}}
+function loadLocal(user){state.user=user;try{state.convs=JSON.parse(localStorage.getItem(dataKey())||'{}');}catch(e){state.convs={};}var ids=Object.keys(state.convs);state.curId=ids.length?ids.sort(function(a,b){return state.convs[b].updated-state.convs[a].updated;})[0]:null;}
+
+/* ===== MQTT 同步 ===== */
+var MQTT_BROKER='wss://broker.emqx.io:8084/mqtt',mqttClient=null,mqttReady=false;
+function topicOf(n){return 'nectar/'+encodeURIComponent(n)+'/sync';}
+function setSync(ok,t){$('mqttDot').classList.toggle('on',!!ok);$('syncState').textContent=t;$('drawerSub').textContent=ok?'云端已连接':'未连接云端';}
+function connectMQTT(){return new Promise(function(resolve){
+ if(!window.mqtt){setSync(false,'未连接云端');return resolve();}
+ try{
+  mqttClient=window.mqtt.connect(MQTT_BROKER,{clientId:'nectar_'+uid(),clean:true,reconnectPeriod:3000});
+  mqttClient.on('connect',function(){mqttReady=true;setSync(true,'已连接');var tp=topicOf(state.user.name);mqttClient.subscribe(tp);mqttClient.publish(tp,JSON.stringify({t:'pull',from:mqttClient.options.clientId}));resolve();});
+  mqttClient.on('message',function(tp,pl){try{handleRemote(JSON.parse(pl.toString()));}catch(e){}});
+  mqttClient.on('offline',function(){mqttReady=false;setSync(false,'已断开');});
+  mqttClient.on('error',function(){setSync(false,'连接异常');});
+ }catch(e){setSync(false,'本地模式');resolve();}
+});}
+function publishSync(){if(!mqttReady||!mqttClient)return;mqttClient.publish(topicOf(state.user.name),JSON.stringify({t:'data',from:mqttClient.options.clientId,convs:state.convs,at:Date.now()}));setSync(true,'已同步');}
+function handleRemote(m){if(!m||(mqttClient&&m.from===mqttClient.options.clientId))return;
+ if(m.t==='pull'){publishSync();return;}
+ if(m.t==='data'&&m.convs){var ch=false;for(var id in m.convs){if(!state.convs[id]||(m.convs[id].updated||0)>(state.convs[id].updated||0)){state.convs[id]=m.convs[id];ch=true;}}
+  if(ch){saveLocal();renderConvList();renderChat();toast('已从云端同步');}}}
+
+/* ===== 渲染 ===== */
+function renderConvList(){var box=$('convList');box.innerHTML='';
+ var ids=Object.keys(state.convs).sort(function(a,b){return state.convs[b].updated-state.convs[a].updated;});
+ if(!ids.length){box.innerHTML='<div style="padding:12px 8px;font-size:12px;color:rgba(255,255,255,.58)">还没有对话，点上方新建</div>';return;}
+ ids.forEach(function(id){var c=state.convs[id],d=document.createElement('div');
+  d.style.cssText='padding:10px 12px;border-radius:14px;cursor:pointer;background:'+(id===state.curId?'rgba(140,123,255,.28)':'rgba(255,255,255,.05)')+';box-shadow:0 0 0 1px rgba(255,255,255,.18) inset;margin-bottom:6px';
+  d.innerHTML='<div style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(c.title||'新对话')+'</div><div style="font-size:11px;color:rgba(255,255,255,.58);margin-top:2px">'+fmt(c.updated)+'</div>';
+  d.onclick=function(){state.curId=id;renderChat();renderConvList();closeDrawer();};box.appendChild(d);});
+}
+function renderChat(){var box=$('chat');box.innerHTML='';var c=state.convs[state.curId];
+ var has=c&&(c.title&&c.title!=='新对话');
+ $('curTitle').textContent=has?c.title:(getBrand()||'新对话');
+ if(!c||!c.msgs.length){box.innerHTML='<div style="margin:auto;text-align:center;color:rgba(255,255,255,.58);font-size:14px;line-height:1.7;padding:0 24px"><svg viewBox="0 0 24 24" style="width:32px;height:32px;stroke:rgba(255,255,255,.45);fill:none;stroke-width:1.4;margin-bottom:10px"><path d="M12 3s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9Z"/></svg>'+esc(getHello())+'</div>';return;}
+ c.msgs.forEach(function(m){addMsgNode(m.text,m.role,false);});scrollBottom();
+}
+/* ---- Markdown + 数学公式渲染 ---- */
+/* 公式内的 # * _ 不能被 Markdown 当成标题/斜体，先换成占位符，渲染后再换回来 */
+var __ph=0;var __phMap={};
+function protectTexMd(s){
+ __phMap={};
+ return String(s)
+  .replace(/(\$\$[\s\S]+?\$\$|\$[^\$\n]+?\$|\\\[[\s\S]+?\\\]|\\\[[^\]]+?\\\]|\\\([\s\S]+?\\\))/g,function(m){
+   var k='@@TEX'+(++__ph)+'@@';__phMap[k]=m;return k;
+  });
+}
+function restoreTexMd(s){
+ return String(s).replace(/@@TEX(\d+)@@/g,function(_,n){return __phMap['@@TEX'+n+'@@']||'';});
+}
+function texFriendly(s){
+ s=protectTexMd(s);
+ s=String(s)
+  .replace(/\$\$([\s\S]+?)\$\$/g,function(_,a){return '$$'+a.replace(/\\\[/g,'[').replace(/\\\]/g,']')+'$$';})
+  .replace(/\$([^\$\n]+?)\$/g,function(_,a){return '$'+a.replace(/\\\(/g,'(').replace(/\\\)/g,')')+'$';})
+  .replace(/\\\[([\s\S]+?)\\\]/g,'$$$1$$')
+  .replace(/\\\(([\s\S]+?)\\\)/g,'$$1$');
+ return restoreTexMd(s);
+}
+/* ---- 离线兜底：CDN 不可用时也能渲染 Markdown + 基础 LaTeX ---- */
+function escS(s){return String(s).replace(/&(?!#x)/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function texToHtml(s){
+ var t=escS(s);
+ /* ---- 结构类 ---- */
+ /* 矩阵 / 行列式 / 数组：\begin{matrix}...\end{matrix} 等 */
+ var envRe=/\\begin\{(matrix|pmatrix|bmatrix|vmatrix|cases|aligned|align|array)\}([\s\S]*?)\\end\{\1\}/g;
+ t=t.replace(envRe,function(_,env,body){
+  var rows=String(body).split(/\\\\/).filter(function(x){return x!==''&&x!=null;});
+  var isCases=(env==='cases');
+  var html='';
+  if(isCases){
+   html='<span class="cases"><span class="bar">&nbsp;</span><span class="rows">';
+   rows.forEach(function(r){html+='<span>'+texToHtml(r.replace(/&amp;|&/g,'，'))+'</span>';});
+   html+='</span></span>';
+  }else{
+   var cols=0;var grid=rows.map(function(r){var cs=r.split('&');if(cs.length>cols)cols=cs.length;return cs;});
+   html='<span class="matrix'+(env==='bmatrix'||env==='vmatrix'?' b':'')+'" style="grid-template-columns:repeat('+(cols||1)+',auto)">';
+   grid.forEach(function(cs){cs.forEach(function(c){html+='<span>'+texToHtml(c)+'</span>';});});
+   html+='</span>';
+  }
+  return html;
+ });
+ /* \boxed{...} Boxed 框 */
+ t=t.replace(/\\boxed\s*\{([^{}]*)\}/g,'<span class="boxed">$1</span>');
+ /* 分数：\frac \dfrac \tfrac \cfrac */
+ t=t.replace(/\\(?:d|t|c)?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,'<span class="mfrac"><span class="num">$1</span><span class="den">$2</span></span>');
+ /* 二项式/组合数 \binom{a}{b} */
+ t=t.replace(/\\(?:binom|dbinom|tbinom)\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,'<span class="mfrac"><span class="num">($1</span><span class="den">$2)</span></span>');
+ /* 开根号 \sqrt[n]{x} / \sqrt{x} */
+ t=t.replace(/\\sqrt\s*\[([^\]]*)\]\s*\{([^{}]*)\}/g,'<span class="sqrt"><span class="deg">$1</span><span class="rad">$2</span></span>');
+ t=t.replace(/\\sqrt\s*\{([^{}]*)\}/g,'<span class="sqrt"><span class="rad">$1</span></span>');
+ /* 上下标：a^{...} a_{...} */
+ t=t.replace(/\^\{([^{}]*)\}/g,'<span class="sup">$1</span>')
+    .replace(/_\{([^{}]*)\}/g,'<span class="sub">$1</span>')
+    .replace(/\^([A-Za-z0-9+\-])/g,'<span class="sup">$1</span>')
+    .replace(/_([A-Za-z0-9+\-])/g,'<span class="sub">$1</span>');
+ /* 极限 \lim_{...}、求和积分带上下标 */
+ t=t.replace(/\\(lim|sup|inf|max|min|log|ln|sin|cos|tan|cot|sec|csc)\s*_\{([^{}]*)\}/g,'<span class="mop">$1</span><span class="sub">$2</span>');
+ /* ---- 运算符号 ---- */
+ t=t.replace(/\\times/g,'<span class="mop">×</span>')
+    .replace(/\\div/g,'<span class="mop">÷</span>')
+    .replace(/\\pm/g,'<span class="mop">±</span>')
+    .replace(/\\mp/g,'<span class="mop">∓</span>')
+    .replace(/\\cdot/g,'<span class="mop">·</span>')
+    .replace(/\\ast/g,'<span class="mop">∗</span>')
+    .replace(/\\circ/g,'<span class="mop">∘</span>')
+    .replace(/\\bullet/g,'<span class="mop">∙</span>')
+    .replace(/\\oplus/g,'<span class="mop">⊕</span>')
+    .replace(/\\otimes/g,'<span class="mop">⊗</span>')
+    .replace(/\\cup/g,'<span class="mop">∪</span>')
+    .replace(/\\cap/g,'<span class="mop">∩</span>')
+    .replace(/\\setminus/g,'<span class="mop">∖</span>')
+    .replace(/\\bigcup/g,'<span class="mop">⋃</span>')
+    .replace(/\\bigcap/g,'<span class="mop">⋂</span>')
+    /* 大运算符 */
+    .replace(/\\int\b/g,'<span class="mop">∫</span>')
+    .replace(/\\iint\b/g,'<span class="mop">∬</span>')
+    .replace(/\\iiint\b/g,'<span class="mop">∭</span>')
+    .replace(/\\oint\b/g,'<span class="mop">∮</span>')
+    .replace(/\\sum\b/g,'<span class="mop">∑</span>')
+    .replace(/\\prod\b/g,'<span class="mop">∏</span>')
+    .replace(/\\coprod\b/g,'<span class="mop">∐</span>')
+    /* 关系符 */
+    .replace(/\\neq|\\ne\b/g,'<span class="mop">≠</span>')
+    .replace(/\\leq|\\le\b/g,'<span class="mop">≤</span>')
+    .replace(/\\geq|\\ge\b/g,'<span class="mop">≥</span>')
+    .replace(/\\approx/g,'<span class="mop">≈</span>')
+    .replace(/\\equiv/g,'<span class="mop">≡</span>')
+    .replace(/\\sim/g,'<span class="mop">∼</span>')
+    .replace(/\\cong/g,'<span class="mop">≅</span>')
+    .replace(/\\propto/g,'<span class="mop">∝</span>')
+    .replace(/\\perp/g,'<span class="mop">⊥</span>')
+    .replace(/\\parallel/g,'<span class="mop">∥</span>')
+    .replace(/\\mid\b/g,'<span class="mop">∣</span>')
+    .replace(/\\nmid/g,'<span class="mop">∤</span>')
+    .replace(/\\ll\b/g,'<span class="mop">≪</span>')
+    .replace(/\\gg\b/g,'<span class="mop">≫</span>')
+    .replace(/\\subset/g,'<span class="mop">⊂</span>')
+    .replace(/\\supset/g,'<span class="mop">⊃</span>')
+    .replace(/\\subseteq/g,'<span class="mop">⊆</span>')
+    .replace(/\\supseteq/g,'<span class="mop">⊇</span>')
+    .replace(/\\in\b/g,'<span class="mop">∈</span>')
+    .replace(/\\notin/g,'<span class="mop">∉</span>')
+    .replace(/\\ni\b/g,'<span class="mop">∋</span>')
+    /* 箭头 */
+    .replace(/\\Rightarrow/g,'<span class="mop">⇒</span>')
+    .replace(/\\Leftarrow/g,'<span class="mop">⇐</span>')
+    .replace(/\\Leftrightarrow/g,'<span class="mop">⇔</span>')
+    .replace(/\\longrightarrow|\\to\b|\\rightarrow/g,'<span class="mop">→</span>')
+    .replace(/\\longleftarrow|\\leftarrow/g,'<span class="mop">←</span>')
+    .replace(/\\leftrightarrow/g,'<span class="mop">↔</span>')
+    .replace(/\\mapsto/g,'<span class="mop">↦</span>')
+    .replace(/\\uparrow/g,'<span class="mop">↑</span>')
+    .replace(/\\downarrow/g,'<span class="mop">↓</span>')
+    /* 几何 / 逻辑 / 杂项 */
+    .replace(/\\angle\b/g,'<span class="mop">∠</span>')
+    .replace(/\\triangle\b/g,'<span class="mop">△</span>')
+    .replace(/\\square\b/g,'<span class="mop">□</span>')
+    .replace(/\\Box\b/g,'<span class="mop">□</span>')
+    .replace(/\\blacksquare\b/g,'<span class="mop">■</span>')
+    .replace(/\\degree\b/g,'<span class="mop">°</span>')
+    .replace(/\\prime\b/g,'<span class="mop">′</span>')
+    .replace(/\\infty\b/g,'<span class="mop">∞</span>')
+    .replace(/\\nabla\b/g,'<span class="mop">∇</span>')
+    .replace(/\\partial\b/g,'<span class="mop">∂</span>')
+    .replace(/\\forall\b/g,'<span class="mop">∀</span>')
+    .replace(/\\exists\b/g,'<span class="mop">∃</span>')
+    .replace(/\\emptyset|\\varnothing/g,'<span class="mop">∅</span>')
+    .replace(/\\therefore\b/g,'<span class="mop">∴</span>')
+    .replace(/\\because\b/g,'<span class="mop">∵</span>')
+    .replace(/\\land\b|\\wedge\b/g,'<span class="mop">∧</span>')
+    .replace(/\\lor\b|\\vee\b/g,'<span class="mop">∨</span>')
+    .replace(/\\neg\b|\\lnot\b/g,'<span class="mop">¬</span>')
+    .replace(/\\dots\b|\\ldots\b|\\cdots/g,'<span class="mop">…</span>')
+    .replace(/\\prime\b/g,'′')
+    .replace(/\\%|\\#|\\&|\\_|\\\$/g,function(m){return ({'\\%':'%','\\#':'#','\\&':'&','\\_':'_','\\$':'$'})[m];})
+    /* 定界符尺寸命令与 spacing 去掉 */
+    .replace(/\\(?:left|right|displaystyle|textstyle|limits|nolimits|big|Big|bigg|Bigg|bigl|bigr|Bigl|Bigr)\b/g,'')
+    .replace(/\\[,:;! ]/g,' ')
+    .replace(/\\text\s*\{([^{}]*)\}/g,'$1')
+    .replace(/\\mathrm\s*\{([^{}]*)\}/g,'$1')
+    .replace(/\\mathbf\s*\{([^{}]*)\}/g,'<b>$1</b>');
+ /* 希腊字母（大小写） */
+ var greek={alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ε',varepsilon:'ε',zeta:'ζ',eta:'η',theta:'θ',vartheta:'ϑ',iota:'ι',kappa:'κ',lambda:'λ',mu:'μ',nu:'ν',xi:'ξ',pi:'π',rho:'ρ',sigma:'σ',tau:'τ',upsilon:'υ',phi:'φ',varphi:'ϕ',chi:'χ',psi:'ψ',omega:'ω',
+  Gamma:'Γ',Delta:'Δ',Theta:'Θ',Lambda:'Λ',Xi:'Ξ',Pi:'Π',Sigma:'Σ',Upsilon:'Υ',Phi:'Φ',Psi:'Ψ',Omega:'Ω'};
+ Object.keys(greek).forEach(function(k){
+  t=t.replace(new RegExp('\\\\'+k+'\\\\b'.replace(/\\\\b/,'\\b'),'g'),'<span class="greek">'+greek[k]+'</span>');
+ });
+ /* 裸 |x| 绝对值 -> 保留竖线即可（不强制） */
+ /* 清掉残余的反斜杠命令（未知命令只去掉反斜杠，避免显示框框） */
+ t=t.replace(/\\([A-Za-z]+)/g,'$1');
+ /* 还原实体：cases/矩阵单元格里被 &amp; &lt; &gt; 污染的关系符 */
+ t=t.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+    .replace(/\bamp;/g,'').replace(/\blt;/g,'<').replace(/\bgt;/g,'>');
+ return t;
+}
+function mdFallback(src){
+ var t=String(src),out='',i=0;
+ var re=/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```|`([^`\n]+)`|\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g,m;
+ while((m=re.exec(t))){
+  out+=escS(t.slice(i,m.index));
+  if(m[1]!==undefined||m[2]!==undefined){out+='<pre class="code"><code data-lang="'+escS(m[1]||'')+'">'+escS(m[2]||'')+'</code></pre>';}
+  else if(m[3]!==undefined){out+='<code class="ic">'+escS(m[3])+'</code>';}
+  else if(m[4]!==undefined){out+='<div class="tex">'+texToHtml(m[4])+'</div>';}
+  else if(m[5]!==undefined){out+='<span class="tex">'+texToHtml(m[5])+'</span>';}
+  else if(m[6]!==undefined){out+='<div class="tex">'+texToHtml(m[6])+'</div>';}
+  else{out+='<span class="tex">'+texToHtml(m[7])+'</span>';}
+  i=re.lastIndex;
+ }
+ out+=escS(t.slice(i));
+ out=out.replace(/\*\*\*([^*\n]+)\*\*\*/g,'<strong><em>$1</em></strong>')
+  .replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>')
+        .replace(/__([^_\n]+)__/g,'<strong>$1</strong>')
+        .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<em>$2</em>')
+        .replace(/~~([^~\n]+)~~/g,'<del>$1</del>')
+        .replace(/(^|\n)###\s+([^\n]+)/g,'$1<h4>$2</h4>')
+        .replace(/(^|\n)---+\s*(\n|$)/g,'$1<hr>$2')
+        .replace(/^\s*[-*] (.+)$/gm,'<li>$1</li>')
+        .replace(/(<li>[\s\S]*?<\/li>)(?!\s*<li>)/g,'<ul>$1</ul>')
+        .replace(/\n{2,}/g,'</p><p>');
+ return out?('<p>'+out+'</p>'):'';
+}
+var __pendingMath=[];
+function katexDelimiters(){return [
+  {left:'$$',right:'$$',display:true},
+  {left:'\\[',right:'\\]',display:true},
+  {left:'\\(',right:'\\)',display:false},
+  {left:'$',right:'$',display:false}
+];}
+function tryKatex(el){
+ if(!el||!window.katex||!window.renderMathInElement)return false;
+ try{
+  renderMathInElement(el,{delimiters:katexDelimiters(),throwOnError:false,strict:false,errorCallback:function(){}});
+  return true;
+ }catch(e){return false;}
+}
+/* ===== 画图：Mermaid 流程图 / ASCII 图 ===== */
+var MERMAID_CDN=['https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js',
+                 'https://unpkg.com/mermaid@10/dist/mermaid.min.js'];
+var __mermaidLoading=false;
+function loadMermaid(cb){
+ if(window.mermaid&&window.mermaid.render)return cb();
+ if(__mermaidLoading)return window.addEventListener('mermaidready',function(){cb();},{once:true});
+ __mermaidLoading=true;
+ var i=0,sc;
+ function next(){
+  if(i>=MERMAID_CDN.length){__mermaidLoading=false;return;}
+  sc=document.createElement('script');sc.src=MERMAID_CDN[i++];
+  sc.onload=function(){try{
+   window.mermaid.initialize({startOnLoad:false,theme:'dark',darkMode:true,securityLevel:'strict'});
+  }catch(e){}
+  __mermaidLoading=false;window.dispatchEvent(new Event('mermaidready'));cb();};
+  sc.onerror=next;document.head.appendChild(sc);
+ }
+ next();
+}
+function mermaidFallback(t){
+ return '<div class="mermaid-src" data-mermaid="'+escS(t)+'">'
+  +'<div style="font-size:11px;opacity:.6;margin-bottom:4px">流程图加载中/暂不可用，显示源码</div>'
+  +'<pre class="code"><code>'+escS(t)+'</code></pre></div>';
+}
+function isAsciiArt(code){
+ var lines=code.replace(/\s+$/,'').split('\n');
+ if(lines.length<2||lines.length>60)return false;
+ var s=0;
+ lines.forEach(function(l){
+  if(/[┌┐└┘─│├┤┬┴┼╔╗╚╝═║►▶▼▲◀↓↑→←•+\-*= ]/.test(l))s++;
+ });
+ return s>=Math.min(3,lines.length)&&s/lines.length>=0.6;
+}
+function asciiHtml(code){
+ return '<pre class="code ascii-art">'+escS(code.replace(/\s+$/,''))+'</pre>';
+}
+/* 把 ```mermaid / ```ascii 代码块替换成占位，渲染后还原 */
+function stashDiagrams(html){
+ var holder={list:[]};
+ html=html.replace(/<pre[^>]*><code[^>]*data-lang="(mermaid|mmd| flowchart)"[^>]*>([\s\S]*?)<\/code><\/pre>/gi,
+  function(_,lang,body){
+   var src=body.replace(/--&gt;/g,'-->').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+               .replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'');
+   var id='mmd'+(++holder.n||(holder.n=1));
+   holder.list.push({id:id,src:src});
+   return '<div class="mermaid-slot" data-id="'+id+'">'+mermaidFallback(src)+'</div>';
+  });
+ html=html.replace(/<pre[^>]*><code[^>]*data-lang="(ascii|text|txt)"[^>]*>([\s\S]*?)<\/code><\/pre>/gi,
+  function(_,lang,body){
+   var src=body.replace(/--&gt;/g,'-->').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'');
+   if(!isAsciiArt(src))return _;
+   return asciiHtml(src);
+  });
+ return {html:html,diagrams:holder.list};
+}
+function renderDiagramSlots(el){
+ if(!el||!el.querySelectorAll)return;
+ el.querySelectorAll('.mermaid-slot').forEach(function(slot){
+  if(slot.dataset.done)return;
+  var src=slot.querySelector('[data-mermaid]');
+  src=src?src.dataset.mermaid:'';
+  slot.dataset.done='1';
+  loadMermaid(function(){
+   window.mermaid.render('m'+Math.random().toString(36).slice(2,8),src).then(function(res){
+    var d=document.createElement('div');
+    d.className='mermaid-out';
+    d.style.cssText='margin:6px 0;padding:6px;border-radius:10px;overflow-x:auto;background:rgba(255,255,255,.92);text-align:center';
+    d.innerHTML=res.svg;
+    slot.appendChild(d);
+    var fb=slot.querySelector('.mermaid-src');if(fb)fb.style.display='none';
+   }).catch(function(){});
+  });
+ });
+}
+function renderRich(el,raw){
+ var t=String(raw==null?'':raw),done=false;
+ if(window.marked&&marked.parse){
+  try{
+   marked.setOptions({breaks:true,gfm:true});
+   var st=stashDiagrams(restoreTexMd(marked.parse(texFriendly(t))));
+   el.innerHTML=st.html;done=true;
+   if(st.diagrams.length)el.__diagrams=st.diagrams;
+  }catch(e){done=false;}
+ }
+ if(!done){
+  try{
+   var st2=stashDiagrams(restoreTexMd(mdFallback(protectTexMd(t))));
+   el.innerHTML=st2.html;done=true;
+  }catch(e){el.innerHTML=mdFallback(t);}
+ }
+ renderDiagramSlots(el);
+ /* 有原生公式定界符则交给 KaTeX；否则兜底样式已处理 */
+ var hasTex=/\$[^$]+\$|\\\(|\\\[|\$\$/.test(t);
+ if(hasTex&&!tryKatex(el)){__pendingMath.push(el);}
+ el.querySelectorAll('a[href]').forEach(function(a){a.target='_blank';a.rel='noopener';});
+}
+/* KaTeX 就绪后补渲染所有尚未处理的消息节点 */
+function flushPendingMath(){
+ if(!window.katex||!window.renderMathInElement)return;
+ var list=__pendingMath.slice();__pendingMath=[];
+ list.forEach(function(el){if(el&&el.isConnected)tryKatex(el);});
+ document.querySelectorAll('.msg.ai .md').forEach(function(el){
+  if(el.querySelector('.katex'))return;
+  if(!/\$|\\\(|\\\[/.test(el.textContent||''))return;
+  tryKatex(el);
+ });
+}
+document.addEventListener('katexready',flushPendingMath);
+window.addEventListener('katexready',flushPendingMath);
+setInterval(function(){if(window.katex&&window.renderMathInElement&&__pendingMath.length)flushPendingMath();},1200);
+function addMsgNode(text,role,err){
+ var h=$('chat').querySelector('div[style*="margin:auto"]');if(h)h.remove();
+ var d=document.createElement('div');d.className=err?'msg err':'msg '+(role==='user'?'user':'ai');
+ d.style.cssText='max-width:78%;padding:11px 14px;font-size:15px;line-height:1.5;border-radius:20px;word-break:break-word;animation:pop .28s cubic-bezier(.2,.9,.3,1.2) both;'+(role==='user'?'align-self:flex-end;background:linear-gradient(140deg,rgba(120,150,255,.55),rgba(90,110,240,.40));border-bottom-right-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.28) inset,0 6px 16px -8px rgba(80,100,240,.8)':(err?'align-self:flex-start;background:linear-gradient(140deg,rgba(255,110,110,.35),rgba(200,60,60,.25));border-bottom-left-radius:6px;box-shadow:0 0 0 1px rgba(255,200,200,.3) inset':'align-self:flex-start;background:linear-gradient(140deg,rgba(255,255,255,.18),rgba(255,255,255,.07));border-bottom-left-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.24) inset;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)'));
+ var who=document.createElement('span');who.style.cssText='display:block;font-size:11px;color:rgba(255,255,255,.58);margin-bottom:4px';who.textContent=err?'提示':(role==='user'?'你':getBrand());
+ var b=document.createElement('span');
+ if(role==='user'||err){b.textContent=text;}else{b.className='md';renderRich(b,text);}
+ d.appendChild(who);d.appendChild(b);
+ $('chat').appendChild(d);scrollBottom();
+}
+function scrollBottom(){var b=$('chat');b.scrollTop=b.scrollHeight;}
+function showTyping(){var h=$('chat').querySelector('div[style*="margin:auto"]');if(h)h.remove();
+ var d=document.createElement('div');d.id='typing';
+ d.style.cssText='max-width:78%;padding:11px 14px;border-radius:20px;align-self:flex-start;background:linear-gradient(140deg,rgba(255,255,255,.18),rgba(255,255,255,.07));box-shadow:0 0 0 1px rgba(255,255,255,.24) inset';
+ var w=document.createElement('span');w.style.cssText='display:block;font-size:11px;color:rgba(255,255,255,.58);margin-bottom:4px';w.textContent=getBrand();
+ var t=document.createElement('span');t.style.cssText='display:inline-flex;gap:5px;padding:4px 0';
+ t.innerHTML='<i style="width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.7);animation:bl 1.2s infinite"></i><i style="width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.7);animation:bl 1.2s infinite .2s"></i><i style="width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.7);animation:bl 1.2s infinite .4s"></i>';
+ d.appendChild(w);d.appendChild(t);$('chat').appendChild(d);scrollBottom();}
+function hideTyping(){var t=$('typing');if(t)t.remove();}
+
+/* ===== 对话 ===== */
+function ensureConv(){if(state.curId&&state.convs[state.curId])return;var id=uid();state.convs[id]={id:id,title:'新对话',msgs:[],updated:Date.now()};state.curId=id;}
+function newConv(){state.curId=null;ensureConv();renderChat();renderConvList();saveLocal();publishSync();}
+function openDrawer(){$('drawer').style.transform='none';$('scrim').style.opacity='1';$('scrim').style.pointerEvents='auto';renderConvList();}
+function closeDrawer(){$('drawer').style.transform='translateX(-102%)';$('scrim').style.opacity='0';$('scrim').style.pointerEvents='none';}
+var __sending=false;
+async function send(){
+ if(__sending){toast('上一条还在回复中，请稍候');return;}
+ var inp=$('input'),btn=$('send');
+ var text=inp.value.trim();if(!text)return;
+ __sending=true;inp.value='';inp.readOnly=true;if(btn)btn.style.opacity='.45';
+ try{
+  ensureConv();
+  var c=state.convs[state.curId];
+  c.msgs.push({role:'user',text:text});if(c.title==='新对话')c.title=text.slice(0,14);
+  c.updated=Date.now();saveLocal();publishSync();addMsgNode(text,'user',false);
+  showTyping();
+  try{
+   var reply=await askAI(text,c.msgs.slice(-12));
+   hideTyping();addMsgNode(reply,'ai',false);
+   c.msgs.push({role:'ai',text:reply});c.updated=Date.now();saveLocal();publishSync();
+  }catch(e){hideTyping();addMsgNode(e&&e.message?e.message:'请求失败，请检查网络或接口配置','ai',true);}
+ }finally{
+  __sending=false;inp.readOnly=false;if(btn)btn.style.opacity='';inp.focus();
+ }
+}
+async function askAI(prompt,history){
+ var cfg=getCfg();
+ var messages=[{role:'system',content:(cfg.system||'你是助手')+'，你的名字叫'+(getBrand()||'助手')}];
+ history.forEach(function(m){
+  var r=(m.role==='user')?'user':'assistant';
+  var t=String(m.text==null?'':m.text).trim();
+  if(t)messages.push({role:r,content:t});
+ });
+ if(!cfg.apiKey||!/^sk[_-]/.test(cfg.apiKey)){throw new Error('尚未内置真实 API Key：请用文本编辑器把 AI_CONFIG.apiKey 换成你的 sk_ 密钥后再发消息');}
+ var res=await fetch(String(cfg.baseURL).replace(/\/$/,'')+'/chat/completions',{
+  method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKey},
+  body:JSON.stringify({model:cfg.model,messages:messages,stream:false})
+ });
+ if(!res.ok){var t='';try{t=await res.text();}catch(e){}throw new Error('接口返回 '+res.status+' '+t.slice(0,100));}
+ var data=await res.json();
+ var reply=(data.choices&&data.choices[0]&&((data.choices[0].message&&data.choices[0].message.content)||data.choices[0].text))||'';
+ if(!reply)throw new Error('接口未返回内容');
+ return String(reply).trim();
+}
+function askKeyDialog(){var c=getCfg();
+ alertBox({icon:'info',title:'配置授粉 AI',input:true,placeholder:'粘贴 API Key（sk-…）',
+  msg:'接口地址<br><input id="cfgURL" value="'+esc(c.baseURL)+'" style="width:100%;border:none;outline:none;border-radius:10px;padding:7px 9px;font-size:12px;font-family:inherit;color:#fff;background:rgba(255,255,255,.09);box-shadow:0 0 0 1px rgba(255,255,255,.16) inset;margin:4px 0 8px"><br>模型名<br><input id="cfgModel" value="'+esc(c.model)+'" style="width:100%;border:none;outline:none;border-radius:10px;padding:7px 9px;font-size:12px;font-family:inherit;color:#fff;background:rgba(255,255,255,.09);box-shadow:0 0 0 1px rgba(255,255,255,.16) inset;margin:4px 0 6px">',
+  actions:[{text:'取消',style:''},{text:'保存',style:'primary',onClick:function(v){
+   var k=(v||'').trim();if(!k){toast('请填写 API Key');return;}
+   var o={apiKey:k},u=$('cfgURL'),m=$('cfgModel');
+   if(u&&u.value.trim())o.baseURL=u.value.trim();
+   if(m&&m.value.trim())o.model=m.value.trim();
+   putCfg(o);toast('已保存，请重新发送');
+  }}]});
+}
+
+/* ===== 登录与启动 ===== */
+function bootSequence(){
+ var steps=[{icon:'info',title:getBrand()+' '+'1.0',msg:'正在初始化服务…'}];
+ var bt=getBoot();
+ if(bt) steps.push({icon:'info',title:'提示',msg:esc(bt)});
+ var nt=getNotice(),key=acctKey((state.user&&state.user.name)||'anon');
+ if(nt&&localStorage.getItem(key)!=='1'){
+  steps.push({icon:'bell',title:'单次提示',msg:esc(nt)});
+  try{localStorage.setItem(key,'1');}catch(e){}
+ }
+ var i=0;
+ (function next(){if(i>=steps.length)return;var s=steps[i++];alertBox({icon:s.icon,title:s.title,msg:s.msg,actions:[{text:'继续',style:'primary',onClick:next}]});})();
+}
+function doLogin(){
+ try{
+  var name=$('loginUser').value.trim(),pass=$('loginPass').value.trim();
+  if(!name){toast('请输入账号名称');return;}
+  var acc=accounts[name];
+  if(!acc){
+   if(onlineCount()>=getCap()){alertBox({icon:'warn',title:'人数已满',msg:'当前注册人数已达上限 '+getCap()+' 人。',actions:[{text:'确定',style:'primary'}]});return;}
+   accounts[name]={name:name,pass:pass,banned:false,dev:false,created:Date.now()};saveAccounts();toast('账号已创建');
+  }else{
+   if(acc.banned){alertBox({icon:'ban',title:'账号已停用',msg:'该账号已被加入黑名单，无法登录。',actions:[{text:'确定',style:'primary'}]});return;}
+   if(acc.pass!==pass){alertBox({icon:'lock',title:'密码错误',msg:'请输入正确的账号密码。',actions:[{text:'确定',style:'primary'}]});return;}
+  }
+  var a=accounts[name];
+  loadLocal({name:name,pass:a.pass,dev:!!a.dev});
+  $('drawerUser').textContent=name;
+  if(a.dev){enterDev();}
+  else{
+   $('loginView').style.display='none';$('devView').style.display='none';$('chatView').style.display='flex';
+   ensureConv();renderChat();renderConvList();connectMQTT();bootSequence();toast('欢迎，'+name);
+  }
+ }catch(err){toast('登录异常：'+(err&&err.message||err));}
+}
+function logout(){
+ if(mqttClient){try{mqttClient.end(true);}catch(e){}mqttReady=false;}
+ $('chatView').style.display='none';$('devView').style.display='none';$('loginView').style.display='flex';
+ state={user:null,convs:{},curId:null};
+}
+
+/* ===== 开发者控制台 ===== */
+function enterDev(){$('loginView').style.display='none';$('chatView').style.display='none';$('devView').style.display='flex';renderDev();}
+function renderDev(){
+ var list=Object.keys(accounts).map(function(k){return accounts[k];});
+ $('stTotal').textContent=list.length;
+ $('stOnline').textContent=list.filter(function(a){return !a.banned;}).length;
+ $('stBan').textContent=list.filter(function(a){return a.banned;}).length;
+ $('stCap').textContent=list.length+'/'+getCap();
+ var c=getCfg();
+ $('setAiName').value=getBrand();$('setHello').value=getHello();
+ $('setURL').value=c.baseURL;$('setModel').value=c.model;$('setKey').value='';
+ var box=$('devUserList');box.innerHTML='';
+ list.sort(function(a,b){return (b.dev?1:0)-(a.dev?1:0)||a.created-b.created;}).forEach(function(a){
+  var row=document.createElement('div');
+  row.style.cssText='display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:13px;background:'+(a.banned?'rgba(255,120,120,.10)':'rgba(255,255,255,.06)')+';box-shadow:0 0 0 1px rgba(255,255,255,.14) inset';
+  var info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
+  var n=document.createElement('div');n.style.cssText='font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+  n.textContent=a.name+(a.dev?'  ·  开发者':'')+(a.banned?'  ·  黑名单':'');
+  var p=document.createElement('div');p.style.cssText='font-size:11px;color:rgba(255,255,255,.58);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+  p.textContent='密码：'+(a.pass||'—')+'  ·  '+fmt(a.created);
+  info.appendChild(n);info.appendChild(p);
+  var btns=document.createElement('div');btns.style.cssText='display:flex;gap:5px;flex-shrink:0';
+  if(!a.dev){
+   var bp=document.createElement('button');bp.type='button';bp.textContent='改密';
+   bp.style.cssText='border:none;border-radius:9px;padding:6px 8px;font-size:11px;cursor:pointer;color:#fff;font-family:inherit;background:rgba(255,255,255,.14)';
+   bp.onclick=function(){alertBox({icon:'lock',title:'修改密码',msg:'账号 '+esc(a.name),input:true,placeholder:'新密码',actions:[{text:'取消',style:''},{text:'保存',style:'primary',onClick:function(v){if(!v||!v.trim()){toast('请输入新密码');return;}a.pass=v.trim();saveAccounts();renderDev();toast('密码已更新');}}]});};
+   var bb=document.createElement('button');bb.type='button';bb.textContent=a.banned?'恢复':'拉黑';
+   bb.style.cssText='border:none;border-radius:9px;padding:6px 8px;font-size:11px;cursor:pointer;color:#fff;font-family:inherit;background:'+(a.banned?'linear-gradient(140deg,#4ade80,#22c55e)':'linear-gradient(140deg,#ff9f43,#ff6f5e)');
+   bb.onclick=function(){a.banned=!a.banned;saveAccounts();renderDev();toast(a.banned?'已拉黑':'已恢复');};
+   var bd=document.createElement('button');bd.type='button';bd.textContent='删除';
+   bd.style.cssText='border:none;border-radius:9px;padding:6px 8px;font-size:11px;cursor:pointer;color:#fff;font-family:inherit;background:linear-gradient(140deg,#ff5f6d,#ff3b47)';
+   bd.onclick=function(){alertBox({icon:'warn',title:'删除账号',msg:'确认删除「'+esc(a.name)+'」？其对话记录一并清除。',actions:[{text:'取消',style:''},{text:'删除',style:'danger',onClick:function(){delete accounts[a.name];try{localStorage.removeItem(LS_DATA+a.name);localStorage.removeItem(acctKey(a.name));}catch(e){}saveAccounts();renderDev();toast('已删除');}}]});};
+   btns.appendChild(bp);btns.appendChild(bb);btns.appendChild(bd);
+  }
+  row.appendChild(info);row.appendChild(btns);box.appendChild(row);
+ });
+ if(!list.length)box.innerHTML='<div style="padding:12px 8px;font-size:12px;color:rgba(255,255,255,.58)">暂无账号</div>';
+}
+
+/* ===== 事件 ===== */
+$('loginBtn').addEventListener('click',function(e){e.preventDefault();doLogin();});
+$('loginBtn').addEventListener('pointerup',function(e){e.preventDefault();});
+$('loginPass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+$('loginUser').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+$('send').onclick=send;
+$('input').addEventListener('keydown',function(e){if(e.key==='Enter')send();});
+$('menuBtn').onclick=openDrawer;
+$('scrim').onclick=closeDrawer;
+$('newChatBtn').onclick=function(){newConv();closeDrawer();};
+$('logoutBtn').onclick=function(){closeDrawer();logout();};
+$('syncNowBtn').onclick=function(){if(mqttReady){publishSync();toast('已推送到云端');}else toast('当前未连接云端');};
+$('devBack').onclick=function(){logout();};
+$('devAddBtn').onclick=function(){
+ var n=$('addUser').value.trim(),p=$('addPass').value.trim();
+ if(!n||!p){toast('请填写账号名和密码');return;}
+ if(accounts[n]){toast('账号已存在');return;}
+ if(onlineCount()>=getCap()){toast('已达人数上限');return;}
+ accounts[n]={name:n,pass:p,banned:false,dev:false,created:Date.now()};saveAccounts();
+ $('addUser').value='';$('addPass').value='';renderDev();toast('已添加账号');
+};
+$('devSaveCfg').onclick=function(){
+ setBrand($('setAiName').value.trim());setHello($('setHello').value.trim());
+ toast('名称与开场白已保存');renderChat();
+};
+$('devSaveApi').onclick=function(){
+ var u=$('setURL').value.trim(),m=$('setModel').value.trim(),k=$('setKey').value.trim(),o={};
+ if(u)o.baseURL=u;if(m)o.model=m;if(k)o.apiKey=k;
+ if(!k&&!getCfg().apiKey){toast('请先填写 API Key');return;}
+ putCfg(o);$('setKey').value='';toast('接口配置已保存');
+};
+$('devSetCap').onclick=function(){
+ alertBox({icon:'info',title:'人数上限',msg:'当前：'+getCap()+' 人',input:true,placeholder:'输入新的上限人数',actions:[
+  {text:'取消',style:''},{text:'保存',style:'primary',onClick:function(v){var n=parseInt(v,10);if(n>0){setCap(n);renderDev();toast('上限已设为 '+n);}else toast('请输入有效数字');}}
+ ]});
+};
+$('devNotice').onclick=function(){
+$('devBoot').onclick=function(){
+ alertBox({icon:'info',title:'普通提示',msg:'每个人每次打开都会弹出。留空则关闭。',input:true,placeholder:'输入提示内容',actions:[
+  {text:'取消',style:''},{text:'保存',style:'primary',onClick:function(v){setBoot((v||'').trim());toast(getBoot()?'已保存普通提示':'已关闭普通提示');}}
+ ]});
+};
+ alertBox({icon:'bell',title:'单次提示',msg:'发布后，每个还没看过的人登录时弹一次，之后不再弹出。留空则关闭。',input:true,placeholder:'输入公告内容',actions:[
+  {text:'取消',style:''},{text:'发布',style:'primary',onClick:function(v){setNotice((v||'').trim());toast(getNotice()?'已发布单次提示':'已关闭单次提示');}}
+ ]});
+};
+
+/* 记住账号名 + 品牌 */
+try{setBrand(getBrand());var last=JSON.parse(localStorage.getItem(LS_USER)||'null');if(last&&last.name)$('loginUser').value=last.name;}catch(e){}
+</script>
+<script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
+</body>
+</html>
